@@ -1,6 +1,7 @@
 """Build the single-file deck: inline the font and the cropped images."""
 import base64
 import io
+import json
 import os
 import re
 from fontTools import subset
@@ -37,8 +38,16 @@ def image(m):
     return data('image/jpeg', out.getvalue())
 
 
+def names():
+    """Read the three name tables from docs/context.md."""
+    text = open(os.path.join(ROOT, 'docs/context.md'), encoding='utf-8').read()
+    rows = re.findall(r'^\| ([א-ת]) \| (.+?) \| (.+?) \| (.+?) \|$', text, re.M)
+    assert len({r[0] for r in rows}) == len(rows) == 22, len(rows)
+    return json.dumps({r[0]: r[1:] for r in rows}, ensure_ascii=False)
+
+
 html = open(os.path.join(ROOT, 'src/deck.html'), encoding='utf-8').read()
-html = re.sub(r'\{\{img:([\w-]+)(?:\|([\d.,]+))?\}\}', image, html).replace('{{font}}', font())
+html = re.sub(r'\{\{img:([\w-]+)(?:\|([\d.,]+))?\}\}', image, html).replace('{{font}}', font()).replace('{{names}}', names())
 assert '{{' not in html
 with open(os.path.join(ROOT, 'מצגת.html'), 'w', encoding='utf-8', newline='') as f:
     f.write(html.rstrip('\n').replace('\n', '\r\n') + '\r\n\r\n')

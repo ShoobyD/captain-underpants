@@ -45,6 +45,25 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 /* 1: cover */
 .t1{position:absolute;left:70px;top:70px;width:850px;text-align:center;color:#fff;font-weight:800;font-size:150px;line-height:1.22;-webkit-text-stroke:26px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
 .t2{position:absolute;left:70px;top:462px;width:850px;text-align:center;font-size:47px}
+
+/* 12: name machine */
+.machine{position:absolute;left:130px;top:250px;width:1340px;height:590px;background:var(--red);border:8px solid var(--ink);border-radius:46px;box-shadow:12px 12px 0 var(--ink);padding:34px 46px;cursor:default}
+.machine form{display:flex;gap:22px;align-items:end}
+.machine label{flex:1;color:#fff;font-size:32px}
+.machine input{display:block;width:100%;height:84px;font:700 46px Comic,Arial;text-align:center;border:6px solid var(--ink);border-radius:16px;background:var(--paper);color:var(--ink)}
+.machine button{height:84px;font:800 40px Comic,Arial;padding:0 34px 6px;border:6px solid var(--ink);border-radius:16px;background:var(--yellow);color:var(--ink);box-shadow:0 8px 0 var(--ink);cursor:pointer}
+.machine button:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+.machine button.alt{background:#fff;font-size:30px;padding:0 20px 4px}
+.machine input:focus-visible,.machine button:focus-visible{outline:6px solid #7fd0ff}
+.reels{display:flex;gap:22px;margin-top:30px}
+.reel{flex:1;height:150px;display:grid;place-items:center;background:var(--paper);border:6px solid var(--ink);border-radius:16px;font-size:54px;font-weight:800;white-space:nowrap;overflow:hidden;box-shadow:inset 0 16px 18px -10px rgba(0,0,0,.35),inset 0 -16px 18px -10px rgba(0,0,0,.35)}
+.reel.spin span{animation:roll .09s linear infinite}
+.reel.stop{background:#fff36b}
+@keyframes roll{from{transform:translateY(-60%)}to{transform:translateY(60%)}}
+#result{height:150px;margin-top:26px;display:grid;place-items:center;background:var(--ink);color:#fff36b;border-radius:16px;font-size:66px;font-weight:800;white-space:nowrap}
+#result.msg{font-size:42px;color:#fff}
+#result.win span{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 </style>
 </head>
@@ -202,6 +221,22 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
   </div>
 </section>
 
+<section class="slide dots" style="--bg:#ffc62b;--dot:#ffd561" aria-label="מכונת השמות">
+  <h2 style="background:#fff">מְכוֹנַת הַשֵּׁמוֹת</h2>
+  <p class="say" data-step="1" style="left:60px;top:22px;width:840px;font-size:44px">מָה הַשֵּׁם הַמְּטֻפָּשׁ שֶׁלָּכֶם?</p>
+  <p class="say" data-step="2" style="left:240px;top:130px;width:500px;font-size:44px;background:#fff36b">מִי רוֹצֶה לְנַסּוֹת?</p>
+  <div class="machine">
+    <form id="nameForm" autocomplete="off">
+      <label>שֵׁם פְּרָטִי<input id="first" maxlength="20" spellcheck="false"></label>
+      <label>שֵׁם מִשְׁפָּחָה<input id="last" maxlength="24" spellcheck="false"></label>
+      <button type="submit">סוֹבְבוּ!</button>
+      <button type="button" class="alt" id="again">שֵׁם חָדָשׁ</button>
+    </form>
+    <div class="reels" aria-hidden="true"><div class="reel"><span>?</span></div><div class="reel"><span>?</span></div><div class="reel"><span>?</span></div></div>
+    <div id="result" class="msg" role="status"><span>כִּתְבוּ שֵׁם וְלַחֲצוּ עַל הַכַּפְתּוֹר</span></div>
+  </div>
+</section>
+
 <div id="bar" aria-hidden="true"></div>
 </main>
 <script>
@@ -243,13 +278,58 @@ function fullscreen() {
   else document.documentElement.requestFullscreen().catch(() => {});
 }
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input')) return;
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input,button')) return;
   if ([' ', 'ArrowLeft', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) next(); }
   else if (['ArrowRight', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.code === 'KeyF') fullscreen();
   else if (e.key === 'Home') show(0, 0);
 });
-addEventListener('click', e => { if (!e.target.closest('button,input,a')) next(); });
+addEventListener('click', e => { if (!e.target.closest('button,input,a,.machine')) next(); });
+
+// Name machine: table 1 = first letter of the first name,
+// table 2 = first letter of the family name, table 3 = its last letter.
+const NAMES = {{names}};
+const FINALS = {'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ'};
+const letters = s => [...s].filter(c => c >= 'א' && c <= 'ת').map(c => FINALS[c] || c);
+function sillyName(first, last) {
+  const f = letters(first), l = letters(last);
+  return f.length && l.length ? [NAMES[f[0]][0], NAMES[l[0]][1], NAMES[l.at(-1)][2]] : null;
+}
+const $ = id => document.getElementById(id);
+const reels = [...document.querySelectorAll('.reel')];
+let timers = [];
+function result(text, cls) { $('result').className = cls; $('result').firstElementChild.textContent = text; }
+function resetReels() {
+  timers.forEach(clearInterval); timers = [];
+  reels.forEach(r => { r.className = 'reel'; r.firstElementChild.textContent = '?'; });
+}
+$('nameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  resetReels();
+  const parts = sillyName($('first').value, $('last').value);
+  if (!parts) return result('צָרִיךְ שֵׁם פְּרָטִי וְשֵׁם מִשְׁפָּחָה בְּעִבְרִית', 'msg');
+  document.activeElement.blur();
+  result('. . .', 'msg');
+  const all = Object.values(NAMES);
+  reels.forEach((r, i) => {
+    const word = r.firstElementChild;
+    r.classList.add('spin');
+    const roll = setInterval(() => { word.textContent = all[Math.floor(Math.random() * all.length)][i]; }, 90);
+    timers.push(roll, setTimeout(() => {
+      clearInterval(roll);
+      r.className = 'reel stop';
+      word.textContent = parts[i];
+      if (i === 2) result(`${parts[0]} ${parts[1]}־${parts[2]}!`, 'win');
+    }, 1000 + i * 800));
+  });
+});
+$('again').addEventListener('click', () => {
+  resetReels();
+  $('first').value = $('last').value = '';
+  result('כִּתְבוּ שֵׁם וְלַחֲצוּ עַל הַכַּפְתּוֹר', 'msg');
+  $('first').focus();
+});
+
 addEventListener('resize', fit);
 fit();
 const [n, st] = location.hash.slice(1).split('.').map(Number);
