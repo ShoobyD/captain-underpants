@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קפטן תחתונים - המצגת של איתמר</title>
+<style>
+@font-face{font-family:Comic;src:url({{font}}) format("woff2");font-weight:100 800}
+:root{--ink:#15131a;--red:#d8261c;--yellow:#ffc62b;--blue:#1c6fb5;--paper:#fffdf5}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink)}
+body{font-family:Comic,"Segoe UI",Arial,sans-serif;font-weight:700;color:var(--ink);cursor:pointer;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.slide.on{visibility:visible;animation:turn .45s cubic-bezier(.2,.8,.3,1)}
+.slide.on.back{animation-name:turnback}
+@keyframes turn{from{transform:translateX(-100%)}}
+@keyframes turnback{from{transform:translateX(100%)}}
+
+/* backgrounds */
+.rays::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(var(--red) 0 9deg,var(--yellow) 9deg 18deg)}
+.dots{background-color:var(--bg);background-image:radial-gradient(circle,var(--dot) 28%,transparent 30%);background-size:26px 26px}
+
+/* comic parts */
+h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-height:1.35;padding:0 34px 6px;background:var(--yellow);border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);transform:rotate(-1.2deg)}
+.panel{position:absolute;border:7px solid var(--ink);background:var(--tint,var(--paper));box-shadow:9px 9px 0 rgba(21,19,26,.85);overflow:hidden}
+.panel img{display:block;width:100%;height:100%;object-fit:cover}
+.panel img.bw{mix-blend-mode:multiply}
+.say{position:absolute;background:var(--paper);border:6px solid var(--ink);padding:10px 28px 16px;font-size:46px;line-height:1.5;text-align:center;text-wrap:balance;box-shadow:7px 7px 0 var(--ink)}
+.say.name{font-size:38px;padding:4px 16px 10px;line-height:1.4}
+.burst{position:absolute;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1.3}
+.burst svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.burst span{position:relative}
+
+/* click-by-click reveal */
+[data-step]{visibility:hidden}
+[data-step].in{visibility:inherit}
+[data-step].new{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{opacity:0;scale:.55;rotate:-5deg}}
+
+#bar{position:absolute;left:22px;bottom:16px;z-index:9;direction:ltr;font-size:22px;color:#fff;background:var(--ink);padding:2px 14px 5px;border-radius:20px;opacity:.75}
+
+/* 1: cover */
+.t1{position:absolute;left:70px;top:70px;width:850px;text-align:center;color:#fff;font-weight:800;font-size:150px;line-height:1.22;-webkit-text-stroke:26px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+.t2{position:absolute;left:70px;top:462px;width:850px;text-align:center;font-size:47px}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<section class="slide rays" aria-label="שער">
+  <div class="panel" style="right:90px;top:50px;width:500px;height:797px;transform:rotate(2deg)"><img src="{{img:cover}}" alt="כריכת הספר"></div>
+  <h1 class="t1">קֶפְּטֶן<br>תַּחְתּוֹנִים</h1>
+  <p class="say t2">וּפְרוֹפֶסוֹר פּוֹמְפָּה פ׳ פִּיפִּיקָקִי</p>
+  <p class="say" data-step="1" style="left:480px;top:640px;width:440px;font-size:44px;transform:rotate(1.5deg)">כָּתַב:<br>דָּאב פִּילְקִי</p>
+  <div class="burst" data-step="2" style="left:20px;top:580px;width:440px;height:300px;font-size:44px">
+    <svg viewBox="0 0 440 300" preserveAspectRatio="none" aria-hidden="true"><path d="M220 6 L258 52 L318 16 L326 68 L402 48 L380 98 L436 128 L388 160 L430 214 L358 214 L352 272 L288 240 L240 296 L196 246 L128 284 L118 228 L40 246 L62 190 L4 164 L56 128 L16 76 L92 80 L98 26 L164 56 Z" fill="#fff36b" stroke="#15131a" stroke-width="7" stroke-linejoin="round"/></svg>
+    <span>מַצִּיג: אִיתָמָר<br>כִּתָּה ב׳1</span>
+  </div>
+</section>
+
+<section class="slide dots" style="--bg:#58b4e8;--dot:#77c6f1" aria-label="איפה ומתי">
+  <h2>אֵיפֹה וּמָתַי?</h2>
+  <div data-step="1">
+    <div class="panel" style="right:50px;top:165px;width:810px;height:520px;--tint:#ffe07a"><img class="bw" src="{{img:p088-city}}" alt="בית הספר והעיר" style="object-position:50% 30%"></div>
+    <p class="say" style="right:85px;top:640px;width:740px">הַסִּפּוּר קוֹרֶה בְּבֵית הַסֵּפֶר שֶׁל ג׳וֹרְג׳ וְהֵרוֹלְד, בָּעִיר פִּיקְוָוה.</p>
+  </div>
+  <div data-step="2">
+    <div class="panel" style="left:60px;top:75px;width:610px;height:560px;--tint:#b9f0c4;transform:rotate(-1.5deg)"><img class="bw" src="{{img:p059-small-robot|.5,0,1,1}}" alt="הפרופסור והרובוט הקטן"></div>
+    <p class="say" style="left:85px;top:640px;width:560px">הוּא קוֹרֶה בַּהוֹוֶה, כִּי יֵשׁ בּוֹ מַכְשִׁירִים.</p>
+  </div>
+</section>
+
+<section class="slide dots" style="--bg:#f2653a;--dot:#f77f55" aria-label="מי בסיפור">
+  <h2>מִי בַּסִּפּוּר?</h2>
+  <div data-step="1">
+    <div class="panel" style="right:50px;top:170px;width:340px;height:420px"><img src="{{img:cover-boys|.02,0,.86,1}}" alt="ג'ורג' והרולד"></div>
+    <p class="say name" style="right:65px;top:560px;width:310px">ג׳וֹרְג׳ וְהֵרוֹלְד</p>
+  </div>
+  <div data-step="2">
+    <div class="panel" style="right:415px;top:170px;width:310px;height:420px;--tint:#c9e6ff"><img class="bw" src="{{img:p144-krupp-dressing|.58,.04,1,.98}}" alt="מר פיפיש"></div>
+    <p class="say name" style="right:425px;top:560px;width:290px">מַר פִּיפִּישׁ,<br>הַמְּנַהֵל</p>
+  </div>
+  <div data-step="3">
+    <div class="panel" style="right:750px;top:60px;width:470px;height:530px"><img src="{{img:cover-hero|.0,0,.8,1}}" alt="קפטן תחתונים" style="object-position:62% 50%"></div>
+    <p class="say name" style="right:790px;top:560px;width:390px">קֶפְּטֶן תַּחְתּוֹנִים</p>
+  </div>
+  <div data-step="4">
+    <div class="panel" style="right:1245px;top:170px;width:310px;height:420px"><img src="{{img:cover-robot|.42,.27,.98,1}}" alt="פרופסור פיפיקקי"></div>
+    <p class="say name" style="right:1250px;top:560px;width:300px">פְּרוֹפֶסוֹר<br>פִּיפִּיקָקִי</p>
+  </div>
+  <div data-step="5">
+    <p class="say" style="right:200px;top:706px;width:1200px;font-size:44px;background:#fff36b">הַדְּמוּת שֶׁאֲנִי הֲכִי אוֹהֵב הִיא קֶפְּטֶן&nbsp;תַּחְתּוֹנִים, כִּי כָּכָה קוֹרְאִים לַסֵּפֶר!</p>
+  </div>
+</section>
+
+<div id="bar" aria-hidden="true"></div>
+</main>
+<script>
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+const lastStep = s => Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step));
+let cur = 0, step = 0;
+
+function fit() {
+  const k = Math.min(innerWidth / 1600, innerHeight / 900);
+  stage.style.transform = `scale(${k}) translate(-50%,-50%)`;
+}
+function show(n, st, back) {
+  const changed = n !== cur;
+  const forwardStep = !changed && st === step + 1;
+  cur = n; step = st;
+  slides.forEach((s, i) => {
+    s.classList.toggle('on', i === cur);
+    s.classList.toggle('back', i === cur && !!back);
+  });
+  slides[cur].querySelectorAll('[data-step]').forEach(e => {
+    const k = +e.dataset.step;
+    e.classList.toggle('in', k <= step);
+    e.classList.toggle('new', forwardStep && k === step);
+  });
+  document.getElementById('bar').textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, '', `#${cur + 1}.${step}`);
+}
+function next() {
+  if (step < lastStep(slides[cur])) show(cur, step + 1);
+  else if (cur < slides.length - 1) show(cur + 1, 0);
+}
+function prev() {
+  if (step > 0) show(cur, step - 1);
+  else if (cur > 0) show(cur - 1, lastStep(slides[cur - 1]), true);
+}
+function fullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input')) return;
+  if ([' ', 'ArrowLeft', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) next(); }
+  else if (['ArrowRight', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.code === 'KeyF') fullscreen();
+  else if (e.key === 'Home') show(0, 0);
+});
+addEventListener('click', e => { if (!e.target.closest('button,input,a')) next(); });
+addEventListener('resize', fit);
+fit();
+const [n, st] = location.hash.slice(1).split('.').map(Number);
+const start = n >= 1 && n <= slides.length ? n - 1 : 0;
+show(start, start || n ? Math.min(st || 0, lastStep(slides[start])) : 0);
+</script>
+</body>
+</html>
+
