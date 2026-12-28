@@ -313,7 +313,7 @@ function fit() {
   const k = Math.min(innerWidth / 1600, innerHeight / 900);
   stage.style.transform = `scale(${k}) translate(-50%,-50%)`;
 }
-function show(n, st, back) {
+function show(n, st, back, replace) {
   const changed = n !== cur;
   const forwardStep = !changed && st === step + 1;
   cur = n; step = st;
@@ -327,7 +327,14 @@ function show(n, st, back) {
     e.classList.toggle('new', forwardStep && k === step);
   });
   document.getElementById('bar').textContent = `${cur + 1} / ${slides.length}`;
-  history.replaceState(null, '', `#${cur + 1}.${step}`);
+  // Every step is a history entry, so the browser's Back and Forward buttons move through the deck.
+  const hash = `#${cur + 1}.${step}`;
+  if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+}
+function showFromHash() {
+  const [n, st] = location.hash.slice(1).split('.').map(Number);
+  const i = slides[n - 1] ? n - 1 : 0;
+  show(i, slides[n - 1] ? Math.min(st || 0, lastStep(slides[i])) : 0, i < cur, true);
 }
 function next() {
   if (step < lastStep(slides[cur])) {
@@ -402,9 +409,8 @@ $('again').addEventListener('click', () => {
 
 addEventListener('resize', fit);
 fit();
-const [n, st] = location.hash.slice(1).split('.').map(Number);
-const start = n >= 1 && n <= slides.length ? n - 1 : 0;
-show(start, start || n ? Math.min(st || 0, lastStep(slides[start])) : 0);
+addEventListener('popstate', showFromHash);
+showFromHash();
 </script>
 </body>
 </html>
