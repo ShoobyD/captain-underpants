@@ -41,6 +41,11 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 @keyframes pop{from{opacity:0;scale:.55;rotate:-5deg}}
 
 #bar{position:absolute;left:22px;bottom:16px;z-index:9;direction:ltr;font-size:22px;color:#fff;background:var(--ink);padding:2px 14px 5px;border-radius:20px;opacity:.75}
+#mute{position:absolute;left:150px;bottom:14px;z-index:9;width:46px;height:42px;padding:6px;border:0;border-radius:20px;background:var(--ink);opacity:.75;cursor:pointer}
+#mute svg{display:block;width:100%;height:100%;fill:#fff;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#mute .off,#mute[aria-pressed=true] .on{display:none}
+#mute[aria-pressed=true] .off{display:inline}
+#mute:focus-visible{outline:4px solid #7fd0ff}
 
 /* 1: cover */
 .t1{position:absolute;left:70px;top:70px;width:850px;text-align:center;color:#fff;font-weight:800;font-size:150px;line-height:1.22;-webkit-text-stroke:26px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
@@ -250,12 +255,59 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 </section>
 
 <div id="bar" aria-hidden="true"></div>
+<button id="mute" type="button" aria-pressed="false" aria-label="השתקת הצלילים" title="השתקה (M)"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z"/><path class="on" fill="none" d="M18 8q3 4 0 8M22 5q5 7 0 14"/><path class="off" fill="none" d="M18 9l6 6M24 9l-6 6"/></svg></button>
 </main>
 <script>
 const stage = document.getElementById('stage');
 const slides = [...document.querySelectorAll('.slide')];
 const lastStep = s => Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step));
 let cur = 0, step = 0;
+
+// Short sounds made by the browser itself: no audio files, silent if audio is unavailable.
+let audio, muted = false;
+function tone(from, to, len, { type = 'sine', vol = .2, at = 0 } = {}) {
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + len);
+}
+function noise(len, from, to, vol) {
+  const t = audio.currentTime, n = Math.round(audio.sampleRate * len);
+  const b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = b; f.type = 'bandpass'; g.gain.value = vol;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + len);
+  s.connect(f).connect(g).connect(audio.destination);
+  s.start(t);
+}
+const SOUNDS = {
+  pop: () => tone(320, 760, .11),
+  page: () => noise(.28, 500, 2600, .3),
+  boom: () => { tone(190, 42, .4, { type: 'triangle', vol: .45 }); noise(.22, 900, 160, .4); },
+  tick: () => tone(900, 700, .03, { type: 'square', vol: .03 }),
+  stop: () => tone(240, 120, .14, { type: 'triangle', vol: .3 }),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i === 3 ? .5 : .16, { type: 'triangle', vol: .22, at: i * .11 })),
+};
+function play(name) {
+  if (muted) return;
+  try {
+    audio = audio || new AudioContext();
+    if (audio.state === 'suspended') audio.resume();
+    SOUNDS[name]();
+  } catch { /* the deck works without sound */ }
+}
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('mute').setAttribute('aria-pressed', muted);
+  if (audio) muted ? audio.suspend() : audio.resume();
+  play('pop');
+}
 
 function fit() {
   const k = Math.min(innerWidth / 1600, innerHeight / 900);
@@ -278,8 +330,10 @@ function show(n, st, back) {
   history.replaceState(null, '', `#${cur + 1}.${step}`);
 }
 function next() {
-  if (step < lastStep(slides[cur])) show(cur, step + 1);
-  else if (cur < slides.length - 1) show(cur + 1, 0);
+  if (step < lastStep(slides[cur])) {
+    show(cur, step + 1);
+    play(slides[cur].querySelector(`.burst[data-step="${step}"],[data-step="${step}"] .burst`) ? 'boom' : 'pop');
+  } else if (cur < slides.length - 1) { show(cur + 1, 0); play('page'); }
 }
 function prev() {
   if (step > 0) show(cur, step - 1);
@@ -294,9 +348,12 @@ addEventListener('keydown', e => {
   if ([' ', 'ArrowLeft', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) next(); }
   else if (['ArrowRight', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.code === 'KeyF') fullscreen();
+  else if (e.code === 'KeyM') toggleMute();
   else if (e.key === 'Home') show(0, 0);
 });
 addEventListener('click', e => { if (!e.target.closest('button,input,a,.machine')) next(); });
+
+document.getElementById('mute').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
 
 // Name machine: table 1 = first letter of the first name,
 // table 2 = first letter of the family name, table 3 = its last letter.
@@ -326,11 +383,12 @@ $('nameForm').addEventListener('submit', e => {
   reels.forEach((r, i) => {
     const word = r.firstElementChild;
     r.classList.add('spin');
-    const roll = setInterval(() => { word.textContent = all[Math.floor(Math.random() * all.length)][i]; }, 90);
+    const roll = setInterval(() => { word.textContent = all[Math.floor(Math.random() * all.length)][i]; if (i === 2) play('tick'); }, 90);
     timers.push(roll, setTimeout(() => {
       clearInterval(roll);
       r.className = 'reel stop';
       word.textContent = parts[i];
+      play(i === 2 ? 'win' : 'stop');
       if (i === 2) result(`${parts[0]} ${parts[1]}־${parts[2]}!`, 'win');
     }, 1000 + i * 800));
   });

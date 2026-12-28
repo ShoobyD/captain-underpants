@@ -14,5 +14,5 @@
 - [x] 4. שקפים 9–11
 - [x] 5. מכונת השמות (המילים נקראות מ-`docs/context.md`)
 - [x] 6. דפים להדפסה ושקף 13 (`python tools/make_printables.py`, ואחריו `build_deck.py`)
-- [ ] 7. צלילים, גיבוי ובדיקה סופית
+- [x] 7. צלילים, גיבוי ובדיקה סופית (אחרי כל בנייה: `python tools/make_backup.py`)
 
