@@ -10,9 +10,9 @@
 
 - [x] 1. הכנת התמונות (`images`, נוצר על ידי `tools/prepare_images.py`)
 - [x] 2. שלד ושקפים 1–3 (עורכים את `src/deck.html` ומריצים `python tools/build_deck.py`)
-- [x] 3. שקפים 4–8
-- [x] 4. שקפים 9–11
+- [x] 3. שקפים 4–9
+- [x] 4. שקפים 10–12
 - [x] 5. מכונת השמות (המילים נקראות מ-`docs/context.md`)
-- [x] 6. דפים להדפסה ושקף 13 (`python tools/make_printables.py`, ואחריו `build_deck.py`)
+- [x] 6. דפים להדפסה ושקף 14 (`python tools/make_printables.py`, ואחריו `build_deck.py`)
 - [x] 7. צלילים, גיבוי ובדיקה סופית (אחרי כל בנייה: `python tools/make_backup.py`)
 
