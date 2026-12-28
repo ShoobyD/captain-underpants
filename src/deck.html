@@ -313,7 +313,8 @@ const SOUNDS = {
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i === 3 ? .5 : .16, { type: 'triangle', vol: .22, at: i * .11 })),
 };
 function play(name) {
-  if (muted) return;
+  // Before the first click or key the browser holds sounds back, then plays them all at once.
+  if (muted || navigator.userActivation?.hasBeenActive === false) return;
   try {
     audio = audio || new AudioContext();
     if (audio.state === 'suspended') audio.resume();
@@ -381,6 +382,20 @@ addEventListener('keydown', e => {
   else if (e.key === 'Home') restart();
 });
 addEventListener('click', e => { if (!e.target.closest('button,input,a,.machine')) next(); });
+
+// Scrolling: one step per movement. A touchpad keeps sending events after the fingers stop,
+// so nothing more happens until the events pause.
+let lastWheel = -1e9, scrolled = 0, wheelDone = false;
+addEventListener('wheel', e => {
+  if (e.ctrlKey) return;
+  const now = performance.now();
+  if (now - lastWheel > 150) { scrolled = 0; wheelDone = false; }
+  lastWheel = now;
+  scrolled += e.deltaY * (e.deltaMode ? 33 : 1);
+  if (wheelDone || Math.abs(scrolled) < 30) return;
+  wheelDone = true;
+  if (scrolled > 0) next(); else prev();
+}, { passive: true });
 
 document.getElementById('mute').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
 document.getElementById('home').addEventListener('click', e => { restart(); e.currentTarget.blur(); });
