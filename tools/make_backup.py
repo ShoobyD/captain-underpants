@@ -14,7 +14,7 @@ html,body{height:auto;overflow:visible}
 .slide{position:relative;inset:auto;width:1600px;height:900px;visibility:visible;break-after:page;break-inside:avoid}
 .slide:last-of-type{break-after:auto}
 [data-step]{visibility:visible}
-#bar,#mute{display:none}
+#bar,#mute,#home{display:none}
 </style>"""
 # The machine cannot run on paper, so its page shows the example from the book.
 EXAMPLE = """<script>

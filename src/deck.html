@@ -41,11 +41,13 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 @keyframes pop{from{opacity:0;scale:.55;rotate:-5deg}}
 
 #bar{position:absolute;left:22px;bottom:16px;z-index:9;direction:ltr;font-size:22px;color:#fff;background:var(--ink);padding:2px 14px 5px;border-radius:20px;opacity:.75}
-#mute{position:absolute;left:150px;bottom:14px;z-index:9;width:46px;height:42px;padding:6px;border:0;border-radius:20px;background:var(--ink);opacity:.75;cursor:pointer}
-#mute svg{display:block;width:100%;height:100%;fill:#fff;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#mute,#home{position:absolute;left:150px;bottom:14px;z-index:9;width:46px;height:42px;padding:6px;border:0;border-radius:20px;background:var(--ink);opacity:.75;cursor:pointer}
+#home{left:204px}
+#home[hidden]{display:none}
+#mute svg,#home svg{display:block;width:100%;height:100%;fill:#fff;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
 #mute .off,#mute[aria-pressed=true] .on{display:none}
 #mute[aria-pressed=true] .off{display:inline}
-#mute:focus-visible{outline:4px solid #7fd0ff}
+#mute:focus-visible,#home:focus-visible{outline:4px solid #7fd0ff}
 
 /* 1: cover */
 .t1{position:absolute;left:70px;top:70px;width:850px;text-align:center;color:#fff;font-weight:800;font-size:150px;line-height:1.22;-webkit-text-stroke:26px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
@@ -256,6 +258,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 
 <div id="bar" aria-hidden="true"></div>
 <button id="mute" type="button" aria-pressed="false" aria-label="השתקת הצלילים" title="השתקה (M)"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z"/><path class="on" fill="none" d="M18 8q3 4 0 8M22 5q5 7 0 14"/><path class="off" fill="none" d="M18 9l6 6M24 9l-6 6"/></svg></button>
+<button id="home" type="button" aria-label="חזרה להתחלה" title="חזרה להתחלה (Home)"><svg viewBox="0 0 28 24" aria-hidden="true"><path stroke="none" d="M14 2L2 13h4v9h6v-6h4v6h6v-9h4z"/></svg></button>
 </main>
 <script>
 const stage = document.getElementById('stage');
@@ -327,6 +330,7 @@ function show(n, st, back, replace) {
     e.classList.toggle('new', forwardStep && k === step);
   });
   document.getElementById('bar').textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById('home').hidden = !cur && !step;
   // Every step is a history entry, so the browser's Back and Forward buttons move through the deck.
   const hash = `#${cur + 1}.${step}`;
   if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash);
@@ -346,6 +350,9 @@ function prev() {
   if (step > 0) show(cur, step - 1);
   else if (cur > 0) show(cur - 1, lastStep(slides[cur - 1]), true);
 }
+function restart() {
+  if (cur || step) { show(0, 0, true); play('page'); }
+}
 function fullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => {});
@@ -356,11 +363,12 @@ addEventListener('keydown', e => {
   else if (['ArrowRight', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.code === 'KeyF') fullscreen();
   else if (e.code === 'KeyM') toggleMute();
-  else if (e.key === 'Home') show(0, 0);
+  else if (e.key === 'Home') restart();
 });
 addEventListener('click', e => { if (!e.target.closest('button,input,a,.machine')) next(); });
 
 document.getElementById('mute').addEventListener('click', e => { toggleMute(); e.currentTarget.blur(); });
+document.getElementById('home').addEventListener('click', e => { restart(); e.currentTarget.blur(); });
 
 // Name machine: table 1 = first letter of the first name,
 // table 2 = first letter of the family name, table 3 = its last letter.
