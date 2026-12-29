@@ -33,13 +33,30 @@ CROPS = [  # name, scan, box (x1, y1, x2, y2), colour?
     ('p147-letter', '146', (75, 212, 600, 762), False),
     ('p148-prison-laughs', '148', (642, 10, 1255, 875), False),
     ('p149-tree-house', '148', (60, 560, 632, 925), False),
+    ('p048-krupp', '48–49', (660, 185, 1015, 575), False),
+    ('p049-machines', '48–49', (120, 500, 652, 895), False),
+    ('p074-professor', '74', (690, 20, 1255, 530), False),
+    ('p075-enlarging', '74', (118, 590, 680, 890), False),
 ]
+
+# "Flip-O-Rama" pages: the printed frame is straightened to a rectangle, so that the two
+# drawings of a pair sit exactly on each other. Corners are in full scan pixels, clockwise
+# from top left. The last pair of numbers moves the horizon (from, to; share of the height).
+FLIPS = [
+    ('flip-kick-1', 'עמוד 131', [(386, 413), (2304, 492), (2327, 2853), (391, 2848)], None),
+    ('flip-kick-2', 'עמוד 133', [(393, 288), (2301, 429), (2309, 2685), (462, 2717)], None),
+    ('flip-jump-1', 'עמוד 135', [(374, 522), (2404, 614), (2407, 3031), (458, 3046)], (.621, .627)),
+    ('flip-jump-2', 'עמוד 137', [(682, 332), (2404, 498), (2463, 2605), (753, 2569)], (.633, .627)),
+]
+FLIP_W, FLIP_H, FLIP_EDGE = 960, 1190, 24  # the edge cut away holds the printed frame
 
 # Areas outside the drawing (table edge, fingers, stray lettering) painted over.
 # Polygons use the same preview pixels as the boxes.
 WHITE = {
     'p000-chase': [[(122, 372), (325, 372), (325, 384), (240, 402), (122, 402)],
                    [(440, 372), (700, 372), (700, 402), (560, 402), (470, 384)]],
+    'p048-krupp': [[(935, 185), (1015, 185), (1015, 345), (965, 345)]],
+    'p074-professor': [[(690, 20), (850, 20), (690, 85)], [(1225, 20), (1255, 20), (1255, 110)]],
     'p117-growing': [[(300, 30), (630, 30), (630, 116), (500, 72), (335, 34)]],
     'p145-hose': [[(470, 5), (655, 5), (655, 66), (600, 40)], [(30, 5), (44, 5), (38, 400), (30, 400)]],
     'p146-arrest': [[(642, 55), (800, 55), (642, 74)]],
@@ -63,6 +80,16 @@ def clean_grey(im):
     return Image.fromarray((n * 255).astype(np.uint8))
 
 
+def straighten(im, corners, horizon):
+    m = cv2.getPerspectiveTransform(np.float32(corners), np.float32([(0, 0), (FLIP_W, 0), (FLIP_W, FLIP_H), (0, FLIP_H)]))
+    x, y = np.meshgrid(np.arange(FLIP_W, dtype=np.float32), np.arange(FLIP_H, dtype=np.float32))
+    if horizon:
+        y = np.interp(y, [0, horizon[1] * FLIP_H, FLIP_H], [0, horizon[0] * FLIP_H, FLIP_H]).astype(np.float32)
+    src = cv2.perspectiveTransform(np.stack([x, y], -1).reshape(-1, 1, 2), np.linalg.inv(m)).reshape(FLIP_H, FLIP_W, 2)
+    a = cv2.remap(cv2.GaussianBlur(np.asarray(im), (0, 0), .8), src.astype(np.float32), None, cv2.INTER_LINEAR)
+    return Image.fromarray(a).crop((FLIP_EDGE, FLIP_EDGE, FLIP_W - FLIP_EDGE, FLIP_H - FLIP_EDGE))
+
+
 def clean_colour(im):
     a = np.asarray(im).astype(float)
     lo, hi = np.percentile(a, 1), np.percentile(a, 99)
@@ -75,11 +102,16 @@ def clean_colour(im):
 def main():
     os.makedirs(OUT, exist_ok=True)
     thumbs = []
-    for name, key, box, colour in CROPS:
-        im = load(key).crop([round(v * K) for v in box])
-        im = clean_colour(im) if colour else clean_grey(im)
-        for poly in WHITE.get(name, []):
-            ImageDraw.Draw(im).polygon([((x - box[0]) * K, (y - box[1]) * K) for x, y in poly], fill='white')
+    jobs = [(name, key, box, colour, None) for name, key, box, colour in CROPS]
+    jobs += [(name, key, corners, False, horizon) for name, key, corners, horizon in FLIPS]
+    for name, key, box, colour, horizon in jobs:
+        if name.startswith('flip'):
+            im = clean_grey(straighten(load(key), box, horizon))
+        else:
+            im = load(key).crop([round(v * K) for v in box])
+            im = clean_colour(im) if colour else clean_grey(im)
+            for poly in WHITE.get(name, []):
+                ImageDraw.Draw(im).polygon([((x - box[0]) * K, (y - box[1]) * K) for x, y in poly], fill='white')
         im.thumbnail((1600, 1600), Image.LANCZOS)
         im.save(os.path.join(OUT, name + '.jpg'), quality=88)
         t = im.convert('RGB')

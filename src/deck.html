@@ -27,6 +27,12 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 .panel{position:absolute;border:7px solid var(--ink);background:var(--tint,var(--paper));box-shadow:9px 9px 0 rgba(21,19,26,.85);overflow:hidden}
 .panel img{display:block;width:100%;height:100%;object-fit:cover}
 .panel img.bw{mix-blend-mode:multiply}
+/* Flip-O-Rama: two drawings that swap in place. The second one stays when animation is off. */
+.flip img{position:absolute;inset:0}
+.flip img:first-child{opacity:0}
+.in .flip img{animation:flip .9s step-end infinite}
+.in .flip img:first-child{animation-delay:-.45s}
+@keyframes flip{0%{opacity:0}50%{opacity:1}}
 .say{position:absolute;background:var(--paper);border:6px solid var(--ink);padding:10px 28px 16px;font-size:46px;line-height:1.5;text-align:center;text-wrap:balance;box-shadow:7px 7px 0 var(--ink)}
 .say.name{font-size:38px;padding:4px 16px 10px;line-height:1.4}
 .burst{position:absolute;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1.3}
@@ -72,7 +78,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 #result.msg{font-size:42px;color:#fff}
 #result.win span{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 
-@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){:not(.flip img),::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -97,7 +103,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <p class="say" style="right:85px;top:640px;width:740px">הַסִּפּוּר קוֹרֶה בְּבֵית הַסֵּפֶר שֶׁל ג׳וֹרְג׳ וְהֵרוֹלְד, בָּעִיר פִּיקָוָוה.</p>
   </div>
   <div data-step="2">
-    <div class="panel" style="left:60px;top:60px;width:610px;height:440px;--tint:#b9f0c4;transform:rotate(-1.5deg)"><img class="bw" src="{{img:p059-small-robot|.5,0,1,1}}" alt="הפרופסור והרובוט הקטן"></div>
+    <div class="panel" style="left:60px;top:60px;width:610px;height:440px;--tint:#b9f0c4;transform:rotate(-1.5deg)"><img class="bw" src="{{img:p049-machines|0,0,.98,.96}}" alt="הפרופסור מושך את המכונות שלו"></div>
     <p class="say" style="left:85px;top:450px;width:560px">הוּא קוֹרֶה בַּהוֹוֶה, כִּי יֵשׁ בּוֹ מַכְשִׁירִים,</p>
   </div>
   <div data-step="3">
@@ -112,7 +118,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <p class="say name" style="right:65px;top:560px;width:310px">ג׳וֹרְג׳ וְהֵרוֹלְד</p>
   </div>
   <div data-step="2">
-    <div class="panel" style="right:415px;top:170px;width:310px;height:420px;--tint:#c9e6ff"><img class="bw" src="{{img:p144-krupp-dressing|.58,.04,1,.98}}" alt="מר פיפיש"></div>
+    <div class="panel" style="right:415px;top:170px;width:310px;height:420px;--tint:#c9e6ff"><img class="bw" src="{{img:p048-krupp}}" alt="מר פיפיש" style="object-position:40% 50%"></div>
     <p class="say name" style="right:425px;top:560px;width:290px">מַר פִּיפִּישׁ,<br>הַמְּנַהֵל,</p>
   </div>
   <div data-step="3">
@@ -120,7 +126,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <p class="say name" style="right:790px;top:560px;width:390px">שֶׁהוּא גַּם<br>קֶפְּטֶן תַּחְתּוֹנִים</p>
   </div>
   <div data-step="4">
-    <div class="panel" style="right:1245px;top:170px;width:310px;height:420px"><img src="{{img:cover-robot|.42,.27,.98,1}}" alt="פרופסור פיפיקקי"></div>
+    <div class="panel" style="right:1245px;top:170px;width:310px;height:420px;--tint:#c4f2b8"><img class="bw" src="{{img:p074-professor|.1,.04,.92,.9}}" alt="פרופסור פיפיקקי" style="object-position:55% 50%"></div>
     <p class="say name" style="right:1250px;top:560px;width:300px">פְּרוֹפֶסוֹר<br>פִּיפִּיקָקִי</p>
   </div>
   <div data-step="5">
@@ -147,7 +153,8 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <p class="say" style="right:60px;top:520px;width:380px;font-size:40px">הוּא בָּנָה רוֹבּוֹט קָטָן וּמְשֻׁנֶּה.</p>
   </div>
   <div data-step="2">
-    <div class="panel" style="right:480px;top:45px;width:540px;height:515px;--tint:#ffe07a"><img class="bw" src="{{img:p078-giant-robot}}" alt="הרובוט הענק"></div>
+    <div class="panel" style="right:480px;top:45px;width:540px;height:250px;--tint:#fff6c9"><img class="bw" src="{{img:p075-enlarging|0,.2,.8,1}}" alt="המכונה מגדילה את הרובוט"></div>
+    <div class="panel" style="right:480px;top:288px;width:540px;height:272px;--tint:#ffe07a"><img class="bw" src="{{img:p078-giant-robot|0,0,1,.52}}" alt="הרובוט הענק"></div>
     <p class="say" style="right:485px;top:520px;width:530px;font-size:40px;padding-inline:10px">הוּא הִגְדִּיל אוֹתוֹ עִם<br>״נֶשֶׁר־הַנִּפּוּחִים&nbsp;4000״,</p>
   </div>
   <div data-step="3">
@@ -171,16 +178,16 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
 <section class="slide dots low" style="--bg:#1c6fb5;--dot:#3583c4" aria-label="הקרב">
   <h2>הַקְּרָב</h2>
   <div data-step="1">
-    <div class="panel" style="right:50px;top:170px;width:620px;height:460px;--tint:#ffe07a"><img class="bw" src="{{img:p117-growing}}" alt="קפטן תחתונים גדל" style="object-position:50% 70%"></div>
-    <p class="say" style="right:60px;top:560px;width:600px;font-size:42px">ג׳וֹרְג׳ וְהֵרוֹלְד הִגְדִּילוּ<br>אֶת קֶפְּטֶן תַּחְתּוֹנִים<br>עִם ״נֶשֶׁר־הַנִּפּוּחִים&nbsp;4000״.</p>
+    <div class="panel" style="right:50px;top:170px;width:470px;height:430px;--tint:#ffe07a"><img class="bw" src="{{img:p117-growing}}" alt="קפטן תחתונים גדל" style="object-position:50% 70%"></div>
+    <p class="say" style="right:30px;top:560px;width:510px;font-size:40px;padding-inline:8px">ג׳וֹרְג׳ וְהֵרוֹלְד הִגְדִּילוּ<br>אֶת קֶפְּטֶן תַּחְתּוֹנִים עִם<br>״נֶשֶׁר־הַנִּפּוּחִים&nbsp;4000״.</p>
   </div>
   <div data-step="2">
-    <div class="panel" style="right:705px;top:60px;width:390px;height:570px"><img src="{{img:cover-robot|.38,.2,1,1}}" alt="הפרופסור ברובוט"></div>
-    <p class="say" style="right:715px;top:595px;width:370px;font-size:42px">הוּא נִלְחַם בַּפְּרוֹפֶסוֹר,</p>
+    <div class="panel flip" style="right:570px;top:10px;width:460px;height:575px;--tint:#c9e6ff"><img class="bw" src="{{img:flip-kick-1}}" alt="קפטן תחתונים בועט ברובוט"><img class="bw" src="{{img:flip-kick-2}}" alt=""></div>
+    <p class="say" style="right:590px;top:595px;width:420px;font-size:42px">הוּא נִלְחַם בַּפְּרוֹפֶסוֹר,</p>
   </div>
   <div data-step="3">
-    <div class="panel" style="left:40px;top:170px;width:430px;height:460px"><img src="{{img:cover-hero|.0,0,.8,1}}" alt="קפטן תחתונים" style="object-position:62% 50%"></div>
-    <div class="burst" style="left:25px;top:575px;width:460px;height:260px;font-size:76px;transform:rotate(-4deg)"><svg viewBox="0 0 440 300" preserveAspectRatio="none" aria-hidden="true"><use href="#star" fill="#fff36b"/></svg><span>וְנִצֵּחַ!</span></div>
+    <div class="panel flip" style="left:45px;top:10px;width:480px;height:600px;--tint:#ffd0e0"><img class="bw" src="{{img:flip-jump-1}}" alt="קפטן תחתונים קופץ על הרובוט"><img class="bw" src="{{img:flip-jump-2}}" alt=""></div>
+    <div class="burst" style="left:50px;top:570px;width:460px;height:260px;font-size:76px;transform:rotate(-4deg)"><svg viewBox="0 0 440 300" preserveAspectRatio="none" aria-hidden="true"><use href="#star" fill="#fff36b"/></svg><span>וְנִצֵּחַ!</span></div>
   </div>
 </section>
 
@@ -209,7 +216,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <p class="say" style="right:680px;top:585px;width:370px;font-size:42px">הוּא הֶחְלִיף אֶת הַשֵּׁם שֶׁלּוֹ,</p>
   </div>
   <div data-step="3">
-    <div class="panel" style="left:45px;top:60px;width:455px;height:550px;--tint:#ffd0e0"><img class="bw" src="{{img:p148-prison-laughs|0,0,1,.78}}" alt="כולם צוחקים בכלא" style="object-position:50% 20%"></div>
+    <div class="panel" style="left:45px;top:60px;width:455px;height:550px;--tint:#ffd0e0"><img class="bw" src="{{img:p148-prison-laughs|0,0,1,.69}}" alt="כולם צוחקים בכלא" style="object-position:50% 20%"></div>
     <p class="say" style="left:55px;top:575px;width:435px;font-size:42px">וְגַם עַל הַשֵּׁם הֶחָדָשׁ צָחֲקוּ!</p>
   </div>
 </section>
@@ -220,7 +227,7 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <div class="burst" style="right:60px;top:235px;width:640px;height:480px;font-size:150px;transform:rotate(-4deg)"><svg viewBox="0 0 440 300" preserveAspectRatio="none" aria-hidden="true"><use href="#star" fill="#fff36b"/></svg><span>לֹא!</span></div>
   </div>
   <div data-step="2">
-    <div class="panel" style="left:60px;top:70px;width:760px;height:560px;--tint:#c9e6ff;transform:rotate(-1.2deg)"><img class="bw" src="{{img:p146-arrest|.28,0,1,1}}" alt="השוטרים לוקחים את הפרופסור"></div>
+    <div class="panel" style="left:60px;top:150px;width:760px;height:450px;--tint:#c9e6ff;transform:rotate(-1.2deg)"><img class="bw" src="{{img:p148-prison-laughs|.06,.67,.97,1}}" alt="השומרים בכלא צוחקים"></div>
     <p class="say" style="left:80px;top:645px;width:720px">זֶה סוֹף טוֹב, כִּי שָׂמוּ אֶת<br>פְּרוֹפֶסוֹר פִּיפִּיקָקִי בַּכֶּלֶא.</p>
   </div>
 </section>
@@ -240,8 +247,8 @@ h2{position:absolute;top:26px;right:50px;font-size:64px;font-weight:800;line-hei
     <p class="say" style="right:75px;top:530px;width:770px;font-size:44px">בָּחַרְתִּי בַּסֵּפֶר כִּי אֲנִי אוֹהֵב אֶת הַסְּפָרִים שֶׁל קֶפְּטֶן&nbsp;תַּחְתּוֹנִים.<br>הֵם מַצְחִיקִים!</p>
   </div>
   <div data-step="2">
-    <div class="panel" style="left:150px;top:50px;width:400px;height:610px;transform:rotate(-3deg)"><img src="{{img:cover}}" alt="כריכת הספר"></div>
-    <div class="burst" style="left:440px;top:425px;width:250px;height:190px;font-size:50px;transform:rotate(6deg)"><svg viewBox="0 0 440 300" preserveAspectRatio="none" aria-hidden="true"><use href="#star" fill="#ffc62b"/></svg><span>כֵּן!</span></div>
+    <div class="panel" style="left:50px;top:165px;width:600px;height:470px;transform:rotate(-2deg);--tint:#ffd0e0"><img class="bw" src="{{img:p000-chase}}" alt="קפטן תחתונים, ג'ורג' והרולד בורחים מהרובוט"></div>
+    <div class="burst" style="left:25px;top:110px;width:270px;height:200px;font-size:54px;transform:rotate(-6deg)"><svg viewBox="0 0 440 300" preserveAspectRatio="none" aria-hidden="true"><use href="#star" fill="#ffc62b"/></svg><span>כֵּן!</span></div>
     <p class="say" style="left:65px;top:640px;width:570px;font-size:44px;background:#fff36b">אֲנִי מַמְלִיץ לִקְרֹא אוֹתוֹ, כִּי זֶה סֵפֶר מַצְחִיק.</p>
   </div>
 </section>
